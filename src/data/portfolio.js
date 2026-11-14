@@ -156,6 +156,25 @@ export const content = {
     ],
     projects: [
       {
+        name: 'Registro diario de traslados · RVP',
+        description:
+          'Systems Engineering degree project for RVP Rescate Vida Propósito S.A.S. Mobile PWA for recording and reviewing ambulance transfers, with a PostgreSQL relational database, role-based access, data validation and offline synchronization. Includes database migrations and automated tests. Project in development.',
+        technologies: [
+          'PostgreSQL',
+          'FastAPI',
+          'Vue 3',
+          'TypeScript',
+          'SQLAlchemy',
+          'Alembic',
+          'Docker',
+        ],
+        github: 'https://github.com/estebanfrm/rvp-registro-traslados',
+        demo: '',
+        demoLabel: 'In development',
+        status: 'Degree project',
+        featured: true,
+      },
+      {
         name: 'Heladería Bot',
         description:
           'Ice cream ordering chatbot with WhatsApp Cloud API and web chat sharing the same conversation engine. AI interprets messages; the backend validates flavors, sauces and toppings and calculates totals. Includes a shopping cart, delivery details and inactivity timeouts. Project in development.',
@@ -388,6 +407,25 @@ export const content = {
       },
     ],
     projects: [
+      {
+        name: 'Registro diario de traslados · RVP',
+        description:
+          'Proyecto de grado de Ingeniería de Sistemas para RVP Rescate Vida Propósito S.A.S. Aplicación web instalable para registrar y consultar traslados en ambulancia, con una base de datos relacional en PostgreSQL, acceso por roles, validación de datos y sincronización sin conexión. Incluye migraciones de base de datos y pruebas automatizadas. Proyecto en desarrollo.',
+        technologies: [
+          'PostgreSQL',
+          'FastAPI',
+          'Vue 3',
+          'TypeScript',
+          'SQLAlchemy',
+          'Alembic',
+          'Docker',
+        ],
+        github: 'https://github.com/estebanfrm/rvp-registro-traslados',
+        demo: '',
+        demoLabel: 'En desarrollo',
+        status: 'Proyecto de grado',
+        featured: true,
+      },
       {
         name: 'Heladería Bot',
         description:
