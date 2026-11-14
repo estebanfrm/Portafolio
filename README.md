@@ -29,10 +29,17 @@ La página está en inglés por defecto y tiene un selector EN/ES en la barra de
 
 ## Reemplazar CV
 
-Coloca tu hoja de vida en:
+Las versiones de la hoja de vida están en:
 
 ```txt
 public/cv-esteban.pdf
+public/cv-esteban-es.pdf
 ```
 
-El botón "Descargar CV" ya apunta a ese archivo.
+El botón descarga la versión inglesa (`cv-esteban.pdf`) al seleccionar EN y la española
+(`cv-esteban-es.pdf`) al seleccionar ES. Las rutas se configuran en `profile.cv`, dentro
+de `src/data/portfolio.js`.
+
+La versión española se genera con `python scripts/generate_cv_es.py` (requiere `pypdf`
+y `reportlab`). Los textos traducidos se mantienen en ese script; la foto se toma del
+PDF inglés. Al actualizar el contenido del CV, revisa ambas versiones.

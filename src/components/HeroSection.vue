@@ -2,7 +2,7 @@
 import { profile, studio } from '../data/portfolio'
 import { useI18n } from '../i18n'
 
-const { t } = useI18n()
+const { locale, t } = useI18n()
 </script>
 
 <template>
@@ -16,9 +16,13 @@ const { t } = useI18n()
 
         <div class="hero-actions" :aria-label="t.ui.heroActions">
           <a class="button primary" href="#proyectos">{{ t.ui.viewProjects }}</a>
-          <a class="button secondary" :href="profile.cv" download>{{
-            t.ui.downloadCv
-          }}</a>
+          <a
+            class="button secondary"
+            :href="profile.cv[locale]"
+            :hreflang="locale"
+            download
+            >{{ t.ui.downloadCv }}</a
+          >
           <a class="button ghost" href="#contacto">{{ t.ui.contact }}</a>
         </div>
 

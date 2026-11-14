@@ -4,7 +4,10 @@ export const profile = {
   linkedin: 'https://www.linkedin.com/in/esteban-giraldo-frm-6411ba372/',
   github: 'https://github.com/estebanfrm',
   whatsapp: 'https://wa.me/573126822833',
-  cv: '/cv-esteban.pdf',
+  cv: {
+    en: '/cv-esteban.pdf',
+    es: '/cv-esteban-es.pdf',
+  },
 }
 
 export const defaultLocale = 'en'
