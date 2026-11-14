@@ -40,6 +40,7 @@ El botón descarga la versión inglesa (`cv-esteban.pdf`) al seleccionar EN y la
 (`cv-esteban-es.pdf`) al seleccionar ES. Las rutas se configuran en `profile.cv`, dentro
 de `src/data/portfolio.js`.
 
-La versión española se genera con `python scripts/generate_cv_es.py` (requiere `pypdf`
-y `reportlab`). Los textos traducidos se mantienen en ese script; la foto se toma del
+Las dos versiones se generan con `python scripts/generate_cv_es.py --locale both`
+(requiere `pypdf` y `reportlab`). Usa `--locale es` o `--locale en` para generar una
+sola versión. Los textos traducidos se mantienen en ese script; la foto se toma del
 PDF inglés. Al actualizar el contenido del CV, revisa ambas versiones.

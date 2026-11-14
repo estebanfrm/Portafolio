@@ -1,5 +1,6 @@
-"""Generate the Spanish CV; keep its content aligned with the English PDF."""
+"""Generate matching Spanish and English CVs from the same content and layout."""
 
+import argparse
 from io import BytesIO
 from pathlib import Path
 from xml.sax.saxutils import escape
@@ -16,13 +17,99 @@ from reportlab.platypus import Paragraph
 
 
 ROOT = Path(__file__).resolve().parents[1]
-OUTPUT = ROOT / "public" / "cv-esteban-es.pdf"
+LOCALE = "es"
 PAGE_WIDTH, PAGE_HEIGHT = 612, 792
 BLUE = HexColor("#2453e5")
 DARK = HexColor("#0f172a")
 BODY = HexColor("#334155")
 LEFT_X, LEFT_WIDTH = 30, 146
 MAIN_X, MAIN_WIDTH = 219.6, 352.8
+
+ENGLISH = {
+    "CONTACTO": "CONTACT",
+    "Portafolio": "Portfolio",
+    "TECNOLOGÍAS": "TECH STACK",
+    "Bases de datos": "Databases",
+    "Herramientas": "Tools",
+    "Herramientas de IA": "AI tools",
+    "Imagen y video con IA": "AI image & video",
+    "Claude Code, OpenAI Codex, Orca, ChatGPT, LLM locales, ingeniería de prompts":
+        "Claude Code, OpenAI Codex, Orca, ChatGPT, local LLMs, prompt engineering",
+    "IDIOMAS": "LANGUAGES",
+    "Español": "Spanish",
+    "Nativo": "Native",
+    "Inglés": "English",
+    "Nivel B2 - Certificado Oxford": "B2 level - Oxford certified",
+    "HABILIDADES": "SOFT SKILLS",
+    "Resolución de problemas, atención al detalle, trabajo en equipo, "
+    "adaptabilidad, comunicación efectiva y aprendizaje rápido.":
+        "Problem solving, attention to detail, teamwork, adaptability, "
+        "effective communication and fast learning.",
+    "Desarrollador Full Stack Junior": "Junior Full Stack Developer",
+    "Backend - Aplicaciones web - IA aplicada": "Backend - Web applications - Applied AI",
+    "PERFIL PROFESIONAL": "PROFESSIONAL PROFILE",
+    "Estudiante de Ingeniería de Sistemas en séptimo semestre, enfocado en "
+    "desarrollo backend y full stack. Experiencia práctica en proyectos académicos "
+    "y personales con Java, Spring Boot, JHipster, Python, APIs REST y bases de "
+    "datos relacionales. Utilizo Claude Code, Codex y LLM locales, y orquesto "
+    "agentes de IA con Orca para apoyar el desarrollo de software y la "
+    "automatización de procesos.":
+        "Systems Engineering student in my seventh semester, focused on backend "
+        "and full stack development. Hands-on academic and personal projects "
+        "using Java, Spring Boot, JHipster, Python, REST APIs and relational "
+        "databases. I use Claude Code, Codex and local LLMs, and orchestrate AI "
+        "agents with Orca to support software development and process automation.",
+    "EXPERIENCIA": "EXPERIENCE",
+    "Auditor con IA": "AI-Assisted Auditor",
+    "2026 - Actualidad": "2026 - Present",
+    "Audito facturación, documentación y soportes mediante un flujo de trabajo "
+    "asistido por IA que diseñé con skills personalizadas.":
+        "Audit billing, documentation and supporting records using an AI-assisted "
+        "workflow I designed with custom AI skills.",
+    "Automaticé la organización de archivos, la extracción de datos y la "
+    "verificación de registros, contrastando fuentes y reportando inconsistencias.":
+        "Automated file organization, data extraction and record verification, "
+        "cross-checking sources and reporting inconsistencies.",
+    "PROYECTOS": "PROJECTS",
+    "Seguimiento de proyectos de grado - SGPG": "Thesis Project Tracking - SGPG",
+    "Aplicación web": "Web application",
+    "Sistema web de seguimiento de proyectos de grado con roles de estudiante, "
+    "tutor y jurado. Gestión de entregas, observaciones y evaluaciones, avance "
+    "por etapas y autenticación JWT.":
+        "Web application for thesis project tracking with student, supervisor "
+        "and examiner roles. Manages submissions, feedback and evaluations, "
+        "stage-based progress and JWT authentication.",
+    "Panel de pruebas de APIs HTTP que muestra respuestas, latencia e historial "
+    "persistente. Demo pública en Render y Neon con límites de uso e integración "
+    "continua para pruebas, análisis de código y auditoría de dependencias.":
+        "HTTP API testing dashboard showing responses, latency and persistent "
+        "history. Public demo on Render and Neon with rate limits and continuous "
+        "integration for tests, linting and dependency audits.",
+    "Marketplace B2B que conecta productores rurales con compradores urbanos. "
+    "Catálogo con filtros, pedidos y panel administrativo con roles de productor, "
+    "comprador y administrador. API REST con autenticación por token, desplegada "
+    "en Render y Vercel.":
+        "B2B marketplace connecting rural producers with urban buyers. Filterable "
+        "catalog, orders and an admin panel with producer, buyer and administrator "
+        "roles. Token-authenticated REST API deployed on Render and Vercel.",
+    "Proyecto de grado - En desarrollo": "Degree project - In development",
+    "Proyecto de grado para RVP: aplicación web instalable para registrar y "
+    "consultar traslados en ambulancia, con validación de datos, acceso por "
+    "roles y sincronización sin conexión.":
+        "Degree project for RVP: installable web application to record and review "
+        "ambulance transfers, with data validation, role-based access and "
+        "offline synchronization.",
+    "FORMACIÓN ACADÉMICA": "EDUCATION",
+    "Ingeniería de Sistemas": "Systems Engineering",
+    "2023 - Actualidad · 7.º semestre": "2023 - Present · 7th semester",
+    "Inglés - Certificado Oxford B2": "English - Oxford B2 Certificate",
+    "Nivel B2": "B2 level",
+    "Programa Learn English - desde octubre de 2025": "Learn English program - since October 2025",
+}
+
+
+def localized(text):
+    return ENGLISH.get(text, text) if LOCALE == "en" else text
 
 font_dir = Path("C:/Windows/Fonts")
 if (font_dir / "segoeui.ttf").exists():
@@ -35,7 +122,7 @@ pdfmetrics.registerFont(TTFont("CVBold", str(bold)))
 
 
 def paragraph(draw, text, x, top, width, size=9, leading=12, url=None):
-    markup = escape(text).replace("\n", "<br/>")
+    markup = escape(localized(text)).replace("\n", "<br/>")
     if url:
         markup = f'<link href="{escape(url, {chr(34): "&quot;"})}">{markup}</link>'
     style = ParagraphStyle(
@@ -57,11 +144,12 @@ def paragraph(draw, text, x, top, width, size=9, leading=12, url=None):
 def section(draw, title, x, baseline):
     draw.setFillColor(BLUE)
     draw.setFont("CVBold", 9.7)
-    draw.drawString(x, baseline, title)
+    draw.drawString(x, baseline, localized(title))
     return baseline - 18
 
 
 def row(draw, title, baseline, annotation="", url=None):
+    title, annotation = localized(title), localized(annotation)
     size, annotation_size = 9.5, 7.8
     draw.setFillColor(DARK)
     draw.setFont("CVBold", size)
@@ -94,22 +182,25 @@ def bullet(draw, text, top):
 def sidebar_group(draw, label, text, top, url=None):
     draw.setFillColor(DARK)
     draw.setFont("CVBold", 8.5)
-    draw.drawString(LEFT_X, top, label)
+    draw.drawString(LEFT_X, top, localized(label))
     return paragraph(
         draw, text, LEFT_X, top - 6, LEFT_WIDTH, 8.4, 11.4, url
     ) - 9
 
 
-def main():
+def main(locale="es"):
+    global LOCALE
+    LOCALE = locale
+    output = ROOT / "public" / ("cv-esteban.pdf" if locale == "en" else "cv-esteban-es.pdf")
     english = PdfReader(ROOT / "public" / "cv-esteban.pdf")
     portrait = max(
         english.pages[0].images,
         key=lambda image: image.image.width * image.image.height,
     )
-    draw = canvas.Canvas(str(OUTPUT), pagesize=(PAGE_WIDTH, PAGE_HEIGHT))
-    draw.setTitle("Esteban Giraldo Montenegro - Hoja de vida en español")
+    draw = canvas.Canvas(str(output), pagesize=(PAGE_WIDTH, PAGE_HEIGHT))
+    draw.setTitle("Esteban Giraldo Montenegro - " + ("CV in English" if locale == "en" else "Hoja de vida en español"))
     draw.setAuthor("Esteban Giraldo Montenegro")
-    draw.setSubject("Desarrollador Full Stack Junior")
+    draw.setSubject(localized("Desarrollador Full Stack Junior"))
 
     draw.setFillColor(HexColor("#f4f7fa"))
     draw.rect(0, 0, 198, PAGE_HEIGHT, fill=1, stroke=0)
@@ -135,10 +226,10 @@ def main():
 
     y = section(draw, "TECNOLOGÍAS", LEFT_X, y - 8)
     for label, text in (
-        ("Backend", "Python, Node.js, Express.js, FastAPI, Django, Django REST Framework"),
-        ("Frontend", "HTML5, CSS3, JavaScript, Vue.js, React, Vite, Tailwind CSS"),
+        ("Backend", "Java, Spring Boot, JHipster, Python, Node.js, Express.js, FastAPI, Django, Django REST Framework"),
+        ("Frontend", "HTML5, CSS3, JavaScript, TypeScript, Angular, Vue.js, React, Vite, Tailwind CSS"),
         ("Bases de datos", "PostgreSQL, MySQL, SQL"),
-        ("Herramientas", "Docker, Git, GitHub, GitHub Actions, VS Code"),
+        ("Herramientas", "Docker, Maven, Git, GitHub, GitHub Actions, VS Code"),
         ("Herramientas de IA", "Claude Code, OpenAI Codex, Orca, ChatGPT, LLM locales, ingeniería de prompts"),
         ("Imagen y video con IA", "ComfyUI, Higgsfield"),
     ):
@@ -160,10 +251,10 @@ def main():
     draw.drawString(MAIN_X, 744, "ESTEBAN GIRALDO")
     draw.drawString(MAIN_X, 718, "MONTENEGRO")
     draw.setFont("CVBold", 11.2)
-    draw.drawString(MAIN_X, 695, "Desarrollador Full Stack Junior")
+    draw.drawString(MAIN_X, 695, localized("Desarrollador Full Stack Junior"))
     draw.setFont("CVRegular", 9.1)
     draw.setFillColor(BODY)
-    draw.drawString(MAIN_X, 678, "Backend - Aplicaciones web - IA aplicada")
+    draw.drawString(MAIN_X, 678, localized("Backend - Aplicaciones web - IA aplicada"))
     draw.setStrokeColor(HexColor("#cbd5e1"))
     draw.line(MAIN_X, 662, MAIN_X + MAIN_WIDTH, 662)
 
@@ -172,9 +263,9 @@ def main():
         draw,
         "Estudiante de Ingeniería de Sistemas en séptimo semestre, enfocado en "
         "desarrollo backend y full stack. Experiencia práctica en proyectos académicos "
-        "y personales con Python, FastAPI, Express.js, JavaScript, Vue.js y bases de "
+        "y personales con Java, Spring Boot, JHipster, Python, APIs REST y bases de "
         "datos relacionales. Utilizo Claude Code, Codex y LLM locales, y orquesto "
-        "agentes de IA con Orca para apoyar el desarrollo de APIs REST y la "
+        "agentes de IA con Orca para apoyar el desarrollo de software y la "
         "automatización de procesos.",
         MAIN_X, y, MAIN_WIDTH,
     )
@@ -199,6 +290,13 @@ def main():
 
     y = section(draw, "PROYECTOS", MAIN_X, y - 12)
     projects = (
+        (
+            "Seguimiento de proyectos de grado - SGPG", "Aplicación web", None,
+            "Sistema web de seguimiento de proyectos de grado con roles de estudiante, "
+            "tutor y jurado. Gestión de entregas, observaciones y evaluaciones, avance "
+            "por etapas y autenticación JWT.",
+            "Java - Spring Boot - JHipster - PostgreSQL - Angular - TypeScript - JWT",
+        ),
         (
             "API Pulse", "GitHub", "https://github.com/estebanfrm/Api-Pulse",
             "Panel de pruebas de APIs HTTP que muestra respuestas, latencia e historial "
@@ -226,7 +324,7 @@ def main():
     for title, annotation, url, description, technologies in projects:
         y = row(draw, title, y, annotation, url)
         y = paragraph(draw, description, MAIN_X, y, MAIN_WIDTH) - 5
-        y = paragraph(draw, technologies, MAIN_X, y, MAIN_WIDTH, 8.1, 11) - 14
+        y = paragraph(draw, technologies, MAIN_X, y, MAIN_WIDTH, 8.1, 11) - 11
 
     y = section(draw, "FORMACIÓN ACADÉMICA", MAIN_X, y - 1)
     y = row(draw, "Ingeniería de Sistemas", y, "2023 - Actualidad · 7.º semestre")
@@ -242,19 +340,25 @@ def main():
     assert main_bottom > 25, f"Main column overflow: {main_bottom}"
     draw.save()
 
-    result = PdfReader(OUTPUT)
+    result = PdfReader(output)
     text = result.pages[0].extract_text()
     assert len(result.pages) == 1
     assert all(
         expected in text
         for expected in (
-            "PERFIL PROFESIONAL", "EXPERIENCIA", "FORMACIÓN ACADÉMICA",
-            "Registro diario de traslados", "PostgreSQL", "Orca", "ComfyUI", "Higgsfield",
+            localized("PERFIL PROFESIONAL"), localized("EXPERIENCIA"), localized("FORMACIÓN ACADÉMICA"),
+            localized("Seguimiento de proyectos de grado - SGPG"),
+            "Java", "Spring Boot", "JHipster", "Registro diario de traslados", "PostgreSQL", "Orca", "ComfyUI", "Higgsfield",
         )
     )
-    assert "PROFESSIONAL PROFILE" not in text and "Degree project" not in text
-    print(f"Generated {OUTPUT}; one page; column bottoms: {sidebar_bottom:.1f}, {main_bottom:.1f} pt")
+    forbidden = "PERFIL PROFESIONAL" if locale == "en" else "PROFESSIONAL PROFILE"
+    assert forbidden not in text
+    print(f"Generated {output}; one page; column bottoms: {sidebar_bottom:.1f}, {main_bottom:.1f} pt")
 
 
 if __name__ == "__main__":
-    main()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--locale", choices=("es", "en", "both"), default="es")
+    args = parser.parse_args()
+    for language in (("es", "en") if args.locale == "both" else (args.locale,)):
+        main(language)
