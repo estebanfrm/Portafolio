@@ -159,6 +159,25 @@ export const content = {
     ],
     projects: [
       {
+        name: 'Thesis Project Tracking · SGPG',
+        description:
+          'Web application for managing thesis projects from proposal to defense. Students submit PDFs, supervisors review milestones, and examiners record evaluations. The application enforces role-based access and tracks deadlines and progress history. The live demo uses sample projects and managed PostgreSQL.',
+        technologies: [
+          'Java 21',
+          'Spring Boot',
+          'Angular',
+          'PostgreSQL',
+          'JHipster',
+          'Docker',
+          'Vercel',
+        ],
+        github: 'https://github.com/estebanfrm/seguimiento-proyectos-grado',
+        demo: 'https://sgpg-vercel.vercel.app',
+        demoLabel: 'Live demo',
+        status: 'Fullstack',
+        featured: true,
+      },
+      {
         name: 'Registro diario de traslados · RVP',
         description:
           'Systems Engineering degree project for RVP Rescate Vida Propósito S.A.S. Mobile PWA for recording and reviewing ambulance transfers, with a PostgreSQL relational database, role-based access, data validation and offline synchronization. Includes database migrations and automated tests. Project in development.',
@@ -410,6 +429,25 @@ export const content = {
       },
     ],
     projects: [
+      {
+        name: 'Seguimiento de proyectos de grado · SGPG',
+        description:
+          'Aplicación web para gestionar proyectos de grado desde la propuesta hasta la sustentación. Los estudiantes entregan PDF, los tutores revisan los avances y los jurados registran evaluaciones. El sistema controla el acceso por roles, los plazos y el historial de avance. La demo usa proyectos ficticios y PostgreSQL administrado.',
+        technologies: [
+          'Java 21',
+          'Spring Boot',
+          'Angular',
+          'PostgreSQL',
+          'JHipster',
+          'Docker',
+          'Vercel',
+        ],
+        github: 'https://github.com/estebanfrm/seguimiento-proyectos-grado',
+        demo: 'https://sgpg-vercel.vercel.app',
+        demoLabel: 'Demo en vivo',
+        status: 'Fullstack',
+        featured: true,
+      },
       {
         name: 'Registro diario de traslados · RVP',
         description:
